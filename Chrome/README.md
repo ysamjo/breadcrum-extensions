@@ -1,118 +1,115 @@
-# 🥖 Breadcrum – Chrome-Extension
+# 🥖 Breadcrum – Chrome Extension
 
-Speichert die aktuelle Seite (oder einen Link) direkt in deinem
-[Breadcrum](https://breadcrum.net)-Konto – im Instapaper-Stil: ein Klick, fertig.
-Externe YouTube-Links (`/redirect?q=…`) werden direkt geöffnet, ohne
-Redirect-Warnseite.
+Saves the current page (or a link) straight to your
+[Breadcrum](https://breadcrum.net) account – Instapaper style: one click, done.
+External YouTube links (`/redirect?q=…`) open directly, without the
+redirect warning page.
 
-Diese Ausgabe ist für **Chrome** paketiert. Die gemeinsame Logik liegt in
-`../extension-shared/` und wird mit `node ../scripts/sync-browser-files.mjs`
-nach Chrome und Firefox kopiert. Sie verwendet die
-[WebExtension-Polyfill](https://github.com/mozilla/webextension-polyfill).
+This build is packaged for **Chrome**. The shared logic lives in
+`../extension-shared/` and is copied to Chrome and Firefox with
+`node ../scripts/sync-browser-files.mjs`. It uses the
+[WebExtension Polyfill](https://github.com/mozilla/webextension-polyfill).
 
 ## Features
 
-- **1-Klick-Speichern** über die Breadcrum-API (`PUT /api/bookmarks`)
-  mit deinem persönlichen Auth-Token – ohne Wechsel auf breadcrum.net.
-- **Popup mit Vorschau:** Titel, Note, Zusammenfassung und Tags
-  (automatisch aus der Seite extrahiert) vor dem Speichern editierbar.
-- **Bookmarks-Ansicht im Popup:** deine letzten 20 Bookmarks,
-  „Mehr laden" (Cursor-Pagination), Klick öffnet den Link.
-- **Context-Menü:** „Seite zu Breadcrum speichern" (Rechtsklick auf Seite/Selektion)
-  und „Link zu Breadcrum speichern" (Rechtsklick auf einen Link – Titel
-  werden serverseitig ermittelt).
-- **Tastenkürzel:** `Alt+Shift+B` speichert die aktuelle Seite sofort.
-- **YouTube-Direktlinks:** externe Links in Beschreibungen/Kommentaren
-  (`/redirect?q=…`) werden direkt geöffnet – ganz ohne YouTube-Warnseite.
-  Gilt auch, falls man doch auf `/redirect` landet (sofortiges Weiterleiten),
-  für Links-, Mittel- und Strg/Cmd-Klicks. Der alte 🥖-Button auf
-  `/watch`-Seiten ist entfernt; Speichern geht weiter über Popup,
-  Kontextmenü und Tastenkürzel.
-- **Audio-Dateien:** Direkte URLs auf gängige Audioformate wie MP3, M4A, AAC,
-  OGG, OPUS, WAV oder FLAC erzeugen ebenfalls automatisch eine Episode.
-- **Statusabfrage:** Die automatische Prüfung, ob die geöffnete Seite schon
-  gespeichert ist, ist standardmäßig ausgeschaltet. Sie lässt sich in den
-  Einstellungen aktivieren; dabei wird die Tab-URL zur Prüfung an Breadcrum
-  gesendet. Geprüft wird nur der jeweils aktive Tab – Hintergrund- und
-  vorgezogene (Prefetch-)Tabs lösen keine Abfrage aus. Dieselbe URL wird pro
-  Tab höchstens alle 30 Sekunden neu geprüft.
+- **1-click saving** via the Breadcrum API (`PUT /api/bookmarks`)
+  with your personal auth token – extracts page metadata and saves immediately,
+  with no need to switch to breadcrum.net.
+- **Bookmarks manager in the popup:** browse your last 20 bookmarks with
+  "Load more" cursor pagination, search, filter by **To-Read** or **Starred**,
+  and open, edit (`title`, `url`, `tags`, `note`, `starred`, `toread`), or
+  delete items right in the list (pencil and trash icons in each row; deleting
+  is confirmed by a second click within three seconds).
+- **Context menu:** save the current page/selection (`Seite zu Breadcrum speichern`)
+  or a right-clicked link (`Link zu Breadcrum speichern`, with server-side
+  metadata resolution via `meta=true`). *(Extension UI labels are currently in German.)*
+- **Keyboard shortcut:** `Alt+Shift+B` saves the current page immediately.
+- **YouTube direct links:** external links in descriptions/comments
+  (`/redirect?q=…`) open directly – with no YouTube warning page at all.
+  This also applies if you do end up on `/redirect` (immediate forwarding),
+  for left, middle and Ctrl/Cmd clicks. The old 🥖 button on
+  `/watch` pages has been removed; saving still works via the popup,
+  context menu and keyboard shortcut.
+- **YouTube & audio episodes:** YouTube links and direct URLs to common audio
+  formats such as MP3, M4A, AAC, OGG, OPUS, WAV or FLAC automatically save with
+  `episode=true`.
+- **Status check:** the automatic check whether the open page has already been
+  saved is off by default. It can be enabled in the settings; when enabled, the
+  tab URL is sent to Breadcrum for the check. Only the active tab is ever
+  checked – background and prerendered (prefetch) tabs do not trigger a request.
+  The same URL is re-checked at most every 30 seconds per tab.
 
-## Installation (Chrome – entpackt)
+## Installation (Chrome – unpacked)
 
-1. Chrome öffnen und `chrome://extensions` aufrufen.
-2. Oben rechts **Entwicklermodus** aktivieren.
-3. **Entpackte Erweiterung laden** → diesen Ordner auswählen.
+1. Open Chrome and go to `chrome://extensions`.
+2. Enable **Developer mode** in the top right.
+3. **Load unpacked** → select this folder.
 
-Nach Änderungen einfach in `chrome://extensions` auf das **↻ (Neu laden)**-Symbol
-der Erweiterung klicken.
+After changes, simply click the **↻ (Reload)** icon for the extension in
+`chrome://extensions`.
 
-> Hinweis: `--load-extension` per Kommandozeile wird seit Chrome 137 in
-> regulären Chrome-Builds ignoriert – nur „Entwicklermodus → Entpackte
-> Erweiterung laden" funktioniert.
+> Note: `--load-extension` on the command line has been ignored in regular
+> Chrome builds since Chrome 137 – only "Developer mode → Load unpacked"
+> works.
 
-## Einrichtung
+## Setup
 
-1. Auf [breadcrum.net/account](https://breadcrum.net/account) einloggen.
-2. Dort einen **Auth-Token** erstellen (Account → Auth Tokens → Create).
-3. In der Extension: Rechtsklick auf das 🥖-Icon → **Einstellungen**
-   (oder im Popup auf ⚙) → Token eintragen → **Token speichern**.
+1. Log in at [breadcrum.net/account](https://breadcrum.net/account).
+2. Create an **auth token** there (Account → Auth Tokens → Create).
+3. In the extension: right-click the 🥖 icon → **Settings**
+   (or click ⚙ in the popup) → enter the token → **Save token**.
 
-Das Token wird nur lokal in `browser.storage.local` gespeichert und
-ausschließlich als `Authorization: Bearer <token>` an breadcrum.net gesendet.
-Seiteninhalte werden beim manuellen Speichern auf ausdrückliche Aktion gelesen.
-Die optionale Statusabfrage überträgt die URL des aktuellen Tabs an Breadcrum;
-sie ist standardmäßig deaktiviert.
+The token is stored only locally in `browser.storage.local` and sent
+exclusively as `Authorization: Bearer <token>` to breadcrum.net.
+Page content is read only when you explicitly save manually. The optional status
+check transmits the current tab's URL to Breadcrum; it is disabled by default.
 
-## Funktionsweise / API
+## How it works / API
 
-- **Speichern:** `PUT https://breadcrum.net/api/bookmarks?meta=false&episode=<true|false>&archive=false`
-  mit JSON-Body `{ url, title, note, summary, tags }`. Antworten:
-  `201` = neu gespeichert, `200` = war bereits vorhanden, `401` = Token ungültig.
-- **Liste:** `GET https://breadcrum.net/api/bookmarks?per_page=20[&before=<cursor>]`,
-  Pagination über `pagination.before`.
+- **Save:** `PUT https://breadcrum.net/api/bookmarks?meta=<true|false>&episode=<true|false>&archive=false&normalize=true`
+  with the JSON body `{ url, title, note, summary, tags }`. Responses:
+  `201` = newly saved, `200` = already existed, `401` = invalid token.
+- **List:** `GET https://breadcrum.net/api/bookmarks?per_page=20[&before=<cursor>]`,
+  pagination via `pagination.before`.
 
-`episode` ist bei erkennbaren Audio-Datei-URLs `true`.
-Alle anderen Speicherwege verwenden `episode=false`. `meta` und `archive`
-bleiben standardmäßig `false`.
+`episode` is `true` for YouTube links and recognizable audio file URLs, and
+`false` for all other URLs. `meta` is `false` by default and `true` when saving
+a link via the context menu (so the server fetches metadata). `archive` remains
+`false`, and `normalize` is `true`.
 
-## Struktur
+## Structure
 
 ```
-breadcrum/                ← entpackte, aktuelle Version (Chrome lädt diesen Ordner)
-├── manifest.json        Chrome-MV3 mit Service Worker
-├── background.js        API-Layer (save/list), Context-Menü, Command, Notifications
-├── extract.js           generische Metadaten-Extraktion (Port des Bookmarklets)
-├── lib/browser-polyfill.min.js   WebExtension-Polyfill (browser.* für Chrome)
-├── sites/youtube.js     YouTube-Direktlinks (umgeht /redirect-Warnseite)
-├── popup/               Popup: Speichern-Tab, Bookmarks-Tab, Einstellungen
-├── icons/               offizielle Breadcrum-Grafik (16–128 px)
-└── Archiv/              Versionen-Snapshots (ZIPs, z. B. breadcrum-1.0.0.zip)
+Chrome/                   ← unpacked, current version (Chrome loads this folder)
+├── manifest.json         Chrome MV3 with service worker
+├── background.js         API layer (save/list/get/update/delete/validate-token), context menu, command, notifications
+├── extract.js            generic metadata extraction (port of the bookmarklet)
+├── lib/browser-polyfill.min.js   WebExtension Polyfill (browser.* for Chrome)
+├── sites/youtube.js      YouTube direct links (bypasses the /redirect warning page)
+├── popup/                Popup: quick save, bookmarks with search/filters/edit/delete, settings
+└── icons/                official Breadcrum artwork (16–128 px)
 ```
 
-## Update-Workflow
+## Update workflow
 
-Bei einer neuen Version wird die bisherige Version nach `Archiv/` verschoben
-(Snapshot als ZIP), die neue Version bleibt entpackt im Hauptordner:
+1. Edit shared popup, extraction, and background logic in `../extension-shared/`
+   first, then run `node ../scripts/sync-browser-files.mjs` and
+   `node ../scripts/validate.mjs`.
+2. Bump the version in `manifest.json` (and optionally build a ZIP archive with
+   `npx web-ext build --source-dir . --artifacts-dir ./dist --overwrite-dest`).
+3. In Chrome: `chrome://extensions` → **↻ (Reload)**.
 
-1. Neue Version im Hauptordner anpassen (Version in `manifest.json` erhöhen).
-2. `npx web-ext build --source-dir . --artifacts-dir . --overwrite-dest`
-   → ZIP nach `Archiv/breadcrum-<version>.zip` verschieben.
-3. In Chrome: `chrome://extensions` → **↻ (Neu laden)**.
+Browser-specific manifests and polyfills stay in their respective platform folders.
 
-Gemeinsame Popup-, Extraktions- und Hintergrundlogik zuerst in
-`../extension-shared/` ändern und anschließend das Synchronisierungsskript
-ausführen. Browser-spezifische Manifeste und Polyfills bleiben in den jeweiligen
-Plattformordnern.
+## Note on the userscript
 
-## Hinweis zum Userscript
+The old video page integration (the "Breadcrum" button + "Watch later" button in
+the userscript) has been moved into the extension. The trimmed userscript
+`YouTube Better Watch Later (nur Playlist).user.js` now contains only the
+playlist part, so that YouTube does not show two "Breadcrum" buttons.
 
-Die alte Video-Seiten-Integration („Breadcrum"-Button + „Watch later"-Button im
-Userscript) wurde in die Extension übernommen. Das gekürzte Userscript
-`YouTube Better Watch Later (nur Playlist).user.js` enthält nur noch den
-Playlist-Bereich, damit es auf YouTube nicht zwei „Breadcrum"-Buttons gibt.
+## Legal
 
-## Rechtliches
-
-Breadcrum ist ein Dienst von [HifiWi.fi](https://hifiwi.fi) (AGPL-3.0,
-[Quellcode](https://github.com/hifiwi-fi/breadcrum.net)). Icon-Basis ist das
-offizielle Seiten-Logo. Diese Extension ist inoffiziell.
+Breadcrum is a service by [HifiWi.fi](https://hifiwi.fi) (AGPL-3.0,
+[source code](https://github.com/hifiwi-fi/breadcrum.net)). The icon is based on
+the official site logo. This extension is unofficial.
