@@ -32,7 +32,7 @@
       <span id="bm-count"></span>
       <a id="bm-open-site" href="https://breadcrum.net/bookmarks" target="_blank" rel="noreferrer">Auf breadcrum.net ↗</a>
     </div>
-    <ul id="bm-list" class="bm-list"></ul>
+    <ul id="bm-list" class="bm-list"><li id="bm-empty" class="empty hidden"></li></ul>
     <button id="bm-more" class="more hidden">Mehr laden</button>
     <div id="bm-status" class="status"></div>
   </section>
@@ -40,30 +40,16 @@
   <section id="view-edit" class="view hidden" aria-label="Bookmark bearbeiten">
     <div id="edit-loading" class="status">Lade Bookmark …</div>
     <form id="edit-form" class="edit-form hidden">
-      <label class="field">
-        <span class="label">Titel</span>
-        <input type="text" id="edit-title" maxlength="255" autocomplete="off">
-      </label>
-      <label class="field">
-        <span class="label">URL</span>
-        <input type="text" id="edit-url" autocomplete="off" spellcheck="false">
-      </label>
-      <label class="field">
-        <span class="label">Tags (Komma-getrennt)</span>
-        <input type="text" inputmode="text" id="edit-tags" autocomplete="off" placeholder="tag1, tag2">
-      </label>
-      <label class="field">
-        <span class="label">Notiz</span>
-        <textarea id="edit-note" rows="3"></textarea>
-      </label>
-      <label class="check">
-        <input type="checkbox" id="edit-starred">
-        <span>⭐ Starred</span>
-      </label>
-      <label class="check">
-        <input type="checkbox" id="edit-toread">
-        <span>👓 Zum Lesen markiert</span>
-      </label>
+      <label class="field"><span class="label">Titel</span>
+        <input type="text" id="edit-title" maxlength="255" autocomplete="off"></label>
+      <label class="field"><span class="label">URL</span>
+        <input type="text" id="edit-url" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span class="label">Tags (Komma-getrennt)</span>
+        <input type="text" inputmode="text" id="edit-tags" autocomplete="off" placeholder="tag1, tag2"></label>
+      <label class="field"><span class="label">Notiz</span>
+        <textarea id="edit-note" rows="3"></textarea></label>
+      <label class="check"><input type="checkbox" id="edit-starred"><span>⭐ Starred</span></label>
+      <label class="check"><input type="checkbox" id="edit-toread"><span>👓 Zum Lesen markiert</span></label>
       <div id="edit-status" class="status hidden"></div>
       <div class="edit-actions">
         <button type="button" id="edit-cancel" class="secondary">Abbrechen</button>
@@ -74,16 +60,10 @@
   </section>
 
   <section id="view-settings" class="view hidden">
-    <div id="no-token-banner" class="banner hidden">
-      Kein API-Token – bitte unten eintragen.
-    </div>
-    <label class="field">
-      <span class="label">API-Token</span>
-      <input type="password" id="token" autocomplete="off" spellcheck="false">
-    </label>
-    <p class="hint">
-      Token unter <a href="https://breadcrum.net/account" target="_blank" rel="noreferrer">breadcrum.net/account</a> erstellen (Auth-Token).
-    </p>
+    <div id="no-token-banner" class="banner hidden">Kein API-Token – bitte unten eintragen.</div>
+    <label class="field"><span class="label">API-Token</span>
+      <input type="password" id="token" autocomplete="off" spellcheck="false"></label>
+    <p class="hint">Token unter <a href="https://breadcrum.net/account" target="_blank" rel="noreferrer">breadcrum.net/account</a> erstellen (Auth-Token).</p>
     <label class="setting-check">
       <input type="checkbox" id="url-status-enabled">
       <span>Gespeicherten Status automatisch prüfen</span>
@@ -99,6 +79,39 @@
       <div class="save-content" id="save-content"></div>
     </div>
   </div>
+
+  <template id="bm-row-tpl">
+    <li class="bm-row">
+      <a class="bm-item" target="_blank" rel="noreferrer">
+        <span class="bm-title"></span>
+        <span class="bm-meta">
+          <span class="bm-tags"></span>
+          <span class="bm-meta-right">
+            <span class="bm-toggles">
+              <button type="button" class="bm-toggle bm-toggle-star" data-action="star" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+              <button type="button" class="bm-toggle bm-toggle-toread" data-action="toread" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M14 15a2 2 0 0 0-4 0"/><path d="M2.5 13 4 7c.3-.9 1.1-1.5 2-1.5h1"/><path d="m21.5 13-1.5-6c-.3-.9-1.1-1.5-2-1.5h-1"/></svg></button>
+            </span>
+            <span class="bm-date"></span>
+          </span>
+        </span>
+      </a>
+      <div class="bm-actions">
+        <button type="button" class="bm-action bm-edit" data-action="edit" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+        <button type="button" class="bm-action bm-delete" data-action="delete" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 15H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+      </div>
+    </li>
+  </template>
+
+  <template id="saved-card-tpl">
+    <div class="saved-bookmark">
+      <span class="bm-title"></span>
+      <span class="bm-meta"><span class="bm-tags"></span></span>
+      <div class="saved-actions">
+        <button type="button" data-action="edit">Bearbeiten</button>
+        <button type="button" class="primary-action" data-action="done">Fertig</button>
+      </div>
+    </div>
+  </template>
 
   <script src="../lib/browser-polyfill.min.js"></script>
   <script src="popup.js"></script>

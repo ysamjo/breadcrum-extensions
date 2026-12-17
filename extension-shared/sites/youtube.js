@@ -7,114 +7,82 @@
   // über Popup, Kontextmenü und Alt+Shift+B).
 
   const REDIRECT_PATH = '/redirect';
+  const HTTP_URL = /^https?:\/\//i;
 
   function extractTarget(rawHref) {
     if (!rawHref) return null;
     let url;
-    try {
-      url = new URL(rawHref, location.href);
-    } catch (_) {
-      return null;
-    }
+    try { url = new URL(rawHref, location.href); } catch (_) { return null; }
     // Nur youtube-redirects anfassen, z. B.
     // /redirect?q=https://example.com…&redir_token=…&event=video_description
     if (!url.pathname.endsWith(REDIRECT_PATH)) return null;
-    const q = url.searchParams.get('q');
-    if (!q) return null;
-    const target = q.trim();
+    const target = (url.searchParams.get('q') || '').trim();
     // Nur http(s) direkt öffnen – alles andere (z. B. javascript:) ignorieren.
-    if (!/^https?:\/\//i.test(target)) return null;
-    return target;
+    return HTTP_URL.test(target) ? target : null;
   }
 
   function fixAnchor(anchor) {
-    if (!(anchor instanceof HTMLAnchorElement)) return false;
-    if (anchor.dataset.bcDirect === '1') return false;
-    const raw = anchor.getAttribute('href');
-    const target = extractTarget(raw || anchor.href);
+    if (!(anchor instanceof HTMLAnchorElement) || anchor.dataset.bcDirect === '1') return false;
+    const target = extractTarget(anchor.getAttribute('href') || anchor.href);
     if (!target) return false;
     anchor.dataset.bcDirect = '1';
-    try {
-      anchor.href = target;
-    } catch (_) {
-      anchor.setAttribute('href', target);
-    }
+    try { anchor.href = target; } catch (_) { anchor.setAttribute('href', target); }
     // YouTube-eigene Klick-Tracker entfernen, damit kein Redirect re-gesetzt wird.
     for (const name of [...anchor.getAttributeNames()]) {
-      if (name.startsWith('data-yt') || name === 'data-target-url') {
-        anchor.removeAttribute(name);
-      }
+      if (name.startsWith('data-yt') || name === 'data-target-url') anchor.removeAttribute(name);
     }
     // Externe Links in neuem Tab, wie YouTube es auch tut.
-    if (!anchor.getAttribute('target')) {
-      anchor.setAttribute('target', '_blank');
-    }
+    if (!anchor.getAttribute('target')) anchor.setAttribute('target', '_blank');
     anchor.setAttribute('rel', 'noopener noreferrer');
     return true;
   }
 
   function sweep(root) {
-    const scope = root && root.querySelectorAll ? root : document;
-    for (const a of scope.querySelectorAll('a[href*="/redirect"]')) {
-      fixAnchor(a);
-    }
-    // Falls root selbst ein Link ist (addedNode-Fall).
     if (root instanceof HTMLAnchorElement) fixAnchor(root);
+    const scope = root && root.querySelectorAll ? root : document;
+    for (const anchor of scope.querySelectorAll('a[href*="/redirect"]')) fixAnchor(anchor);
   }
 
   // 1) Falls wir selbst auf der Warnseite gelandet sind (z. B. Mittelklick
   // vor dem Rewrite, kopierter Link, No-JS-Fallback): sofort weiter.
   function forwardFromRedirectPage() {
-    try {
-      const url = new URL(location.href);
-      if (!url.pathname.endsWith(REDIRECT_PATH)) return;
-      const q = url.searchParams.get('q');
-      if (q && /^https?:\/\//i.test(q.trim())) {
-        location.replace(q.trim());
-      }
-    } catch (_) {
-      /* kein Redirect – nichts tun */
-    }
+    if (!location.pathname.endsWith(REDIRECT_PATH)) return;
+    const target = (new URLSearchParams(location.search).get('q') || '').trim();
+    if (HTTP_URL.test(target)) location.replace(target);
   }
+
+  // Liefert das Redirect-Ziel und verhindert das native Klickverhalten.
+  function claimRedirect(event, requireMiddleButton) {
+    if (event.defaultPrevented) return null;
+    if (requireMiddleButton && event.button !== 1) return null;
+    const anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+    if (!anchor) return null;
+    const target = extractTarget(anchor.getAttribute('href') || anchor.href);
+    if (!target) return null;
+    event.preventDefault();
+    event.stopPropagation();
+    fixAnchor(anchor);
+    return { target, anchor };
+  }
+
+  const openInNewTab = (target) => window.open(target, '_blank', 'noopener,noreferrer');
 
   // 2) Fallback für Klicks, die noch auf /redirect zeigen (SPA-Player,
   // dynamisch nachgeladene Beschreibungen): direkt öffnen statt Warnseite.
   function onClickCapture(event) {
-    if (event.defaultPrevented) return;
-    // Nur Links behandeln, keine Modifier-Sonderfälle kaputtmachen? –
-    // Auch mit Strg/Cmd/Mittelklick wollen wir direkt öffnen.
-    const anchor = event.target && event.target.closest
-      ? event.target.closest('a[href]')
-      : null;
-    if (!anchor) return;
-    const raw = anchor.getAttribute('href') || anchor.href;
-    const target = extractTarget(raw);
-    if (!target) return;
-    event.preventDefault();
-    event.stopPropagation();
-    // Markieren + umschreiben, damit Wiederholungsklicks normal laufen.
-    fixAnchor(anchor);
-    const openTarget = anchor.getAttribute('target') || '_blank';
-    if (event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey || openTarget === '_blank') {
-      window.open(target, '_blank', 'noopener,noreferrer');
-    } else {
-      location.href = target;
-    }
+    const claimed = claimRedirect(event, false);
+    if (!claimed) return;
+    const { target, anchor } = claimed;
+    const forceSameTab = event.button !== 1 && !event.ctrlKey && !event.metaKey && !event.shiftKey
+      && (anchor.getAttribute('target') || '_blank') !== '_blank';
+    if (forceSameTab) location.href = target;
+    else openInNewTab(target);
   }
 
+  // Mittelklick separat abfangen (öffnet sonst ggf. doch /redirect).
   function onAuxClick(event) {
-    // Mittelklick separat abfangen (öffnet sonst ggf. doch /redirect).
-    if (event.button !== 1) return;
-    const anchor = event.target && event.target.closest
-      ? event.target.closest('a[href]')
-      : null;
-    if (!anchor) return;
-    const target = extractTarget(anchor.getAttribute('href') || anchor.href);
-    if (!target) return;
-    event.preventDefault();
-    event.stopPropagation();
-    fixAnchor(anchor);
-    window.open(target, '_blank', 'noopener,noreferrer');
+    const claimed = claimRedirect(event, true);
+    if (claimed) openInNewTab(claimed.target);
   }
 
   forwardFromRedirectPage();
@@ -122,10 +90,6 @@
 
   document.addEventListener('click', onClickCapture, true);
   document.addEventListener('auxclick', onAuxClick, true);
-  document.addEventListener('yt-navigate-finish', () => {
-    forwardFromRedirectPage();
-    sweep(document);
-  });
 
   let scheduled = false;
   function scheduleSweep() {
@@ -140,32 +104,20 @@
     else setTimeout(run, 50);
   }
 
+  document.addEventListener('yt-navigate-finish', scheduleSweep);
+  window.addEventListener('popstate', scheduleSweep);
+
   new MutationObserver((mutations) => {
-    for (const m of mutations) {
-      for (const node of m.addedNodes) {
-        if (node.nodeType !== 1) continue;
-        if (node instanceof HTMLAnchorElement) {
-          fixAnchor(node);
-        } else if (node.querySelectorAll) {
-          // Schnellpfad: nur Teilbaum durchsuchen.
-          for (const a of node.querySelectorAll('a[href*="/redirect"]')) {
-            fixAnchor(a);
-          }
-        }
+    for (const mutation of mutations) {
+      if (mutation.type === 'attributes') {
+        if (mutation.target instanceof HTMLAnchorElement) fixAnchor(mutation.target);
+        continue;
       }
-      if (m.type === 'attributes' && m.target instanceof HTMLAnchorElement) {
-        fixAnchor(m.target);
-      }
+      for (const node of mutation.addedNodes) if (node.nodeType === 1) sweep(node);
     }
   }).observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['href'],
+    childList: true, subtree: true, attributes: true, attributeFilter: ['href'],
   });
 
-  // SPA-Navigation ohne Observer-Lücke abdecken.
-  document.addEventListener('yt-page-data-updated', scheduleSweep);
-  window.addEventListener('popstate', scheduleSweep);
   scheduleSweep();
 })();
