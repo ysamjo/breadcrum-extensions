@@ -1,9 +1,9 @@
 # Breadcrum Android
 
-Minimale WebView-App. Normaler Start zeigt die Breadcrum-Bookmarks. Geteilte
-Links werden direkt über die Breadcrum-API gespeichert, ohne die sichtbare App
-zu verlassen. YouTube-Links und erkennbare Audio-Datei-URLs wie MP3, M4A, OGG,
-OPUS, WAV oder FLAC verwenden `episode=true`; andere Links `episode=false`.
+A minimal WebView app. A normal launch shows your Breadcrum bookmarks. Shared
+links are saved directly via the Breadcrum API, without leaving the visible app.
+YouTube links and recognizable audio file URLs such as MP3, M4A, OGG,
+OPUS, WAV or FLAC use `episode=true`; all other links use `episode=false`.
 
-Der API-Token wird einmalig in der App eingegeben, geprüft und verschlüsselt über
-den Android-Keystore auf dem Gerät gespeichert. Er steht nicht im Quellcode.
+The API token is entered once in the app, validated, and stored encrypted on the
+device via the Android Keystore. It is not present in the source code.
