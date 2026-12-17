@@ -314,8 +314,10 @@ const rowTemplate = $('bm-row-tpl');
 const itemKey = (bm) => (bm.id ? String(bm.id) : `url:${bm.url || ''}`);
 const itemLabel = (bm) => bm.title || bm.url || '';
 
+const FLAG_CLASS = { starred: 'star', toread: 'toread' };
+
 function syncFlag(row, bm, field) {
-  const btn = row.querySelector(`.bm-toggle-${field}`);
+  const btn = row.querySelector(`.bm-toggle-${FLAG_CLASS[field]}`);
   const active = Boolean(bm[field]);
   btn.classList.toggle('active', active); btn.title = FLAG_META[field][active ? 'on' : 'off'];
   btn.setAttribute('aria-label', btn.title);
@@ -424,7 +426,7 @@ $('bm-list').addEventListener('click', (e) => {
   const bm = state.items.find((item) => itemKey(item) === row.dataset.key);
   if (!bm) return;
   const action = btn.dataset.action;
-  if (action === 'star' || action === 'toread') toggleFlag(bm, row, action);
+  if (action === 'starred' || action === 'toread') toggleFlag(bm, row, action);
   else if (action === 'edit') openEdit(bm);
   else if (action === 'delete') armRowDelete(bm, row, btn);
 });
