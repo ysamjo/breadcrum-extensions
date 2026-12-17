@@ -15,7 +15,6 @@
       <button id="settings-toggle" class="icon-btn" title="Einstellungen" aria-label="Einstellungen">⚙</button>
     </div>
   </header>
-
   <section id="view-bookmarks" class="view">
     <div class="search-filter-bar">
       <div class="search-box">
@@ -36,7 +35,6 @@
     <button id="bm-more" class="more hidden">Mehr laden</button>
     <div id="bm-status" class="status"></div>
   </section>
-
   <section id="view-edit" class="view hidden" aria-label="Bookmark bearbeiten">
     <div id="edit-loading" class="status">Lade Bookmark …</div>
     <form id="edit-form" class="edit-form hidden">
@@ -58,7 +56,6 @@
       <button type="button" id="edit-delete" class="danger">Löschen …</button>
     </form>
   </section>
-
   <section id="view-settings" class="view hidden">
     <div id="no-token-banner" class="banner hidden">Kein API-Token – bitte unten eintragen.</div>
     <label class="field"><span class="label">API-Token</span>
@@ -72,14 +69,12 @@
     <button id="token-save" class="primary">Token speichern</button>
     <div id="token-status" class="status hidden"></div>
   </section>
-
   <div id="save-overlay" class="save-overlay hidden" role="status" aria-live="polite">
     <div class="save-card">
       <div class="save-spinner" id="save-spinner"></div>
       <div class="save-content" id="save-content"></div>
     </div>
   </div>
-
   <template id="bm-row-tpl">
     <li class="bm-row">
       <a class="bm-item" target="_blank" rel="noreferrer">
@@ -101,7 +96,6 @@
       </div>
     </li>
   </template>
-
   <template id="saved-card-tpl">
     <div class="saved-bookmark">
       <span class="bm-title"></span>
@@ -112,7 +106,6 @@
       </div>
     </div>
   </template>
-
   <script src="../lib/browser-polyfill.min.js"></script>
   <script src="popup.js"></script>
 </body>

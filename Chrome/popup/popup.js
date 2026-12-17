@@ -7,13 +7,18 @@ const hide = (el) => el.classList.add('hidden');
 const cloneTemplate = (tpl) => tpl.content.firstElementChild.cloneNode(true);
 const BACKEND_ERR = 'Konnte nicht mit dem Hintergrund kommunizieren: ';
 const errorText = (err) => (err && err.message ? err.message : err);
+const makeEl = (tag, className, text) => {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
 
 const state = {
   token: null, urlStatusEnabled: false, cursor: null, hasMore: false, loadingList: false,
   activeTabId: null, activeTabUrl: null, activeBookmark: null, filter: 'all', searchQuery: '',
   items: [], rows: new Map(),
 };
-
 const FLAG_META = {
   starred: { on: 'Favorit entfernen', off: 'Als Favorit markieren' },
   toread: { on: 'Als gelesen markieren', off: 'Auf To-Read Liste setzen' },
@@ -30,10 +35,7 @@ const showBmStatus = (message, kind) => statusEl($('bm-status'), message, kind);
 function switchView(name) {
   for (const view of ['bookmarks', 'edit', 'settings']) $('view-' + view).classList.toggle('hidden', view !== name);
   if (name === 'bookmarks') loadBookmarks(true);
-  if (name === 'settings') {
-    show($('no-token-banner'));
-    $('token').focus();
-  }
+  if (name === 'settings') { show($('no-token-banner')); $('token').focus(); }
 }
 
 function setActiveBookmark(bookmark) {
@@ -57,20 +59,11 @@ function buildSavedCard(bm, editUrl) {
     card.querySelector('.bm-meta').remove();
   } else {
     const tagsEl = card.querySelector('.bm-tags');
-    for (const tag of tags.slice(0, 5)) {
-      const chip = document.createElement('span');
-      chip.className = 'bm-tag';
-      chip.textContent = tag;
-      tagsEl.append(chip);
-    }
+    for (const tag of tags.slice(0, 5)) tagsEl.append(makeEl('span', 'bm-tag', tag));
   }
   const editBtn = card.querySelector('[data-action="edit"]');
-  if (editUrl) {
-    editBtn.addEventListener('click', () => { browser.tabs.create({ url: editUrl }); window.close(); });
-  } else {
-    editBtn.disabled = true;
-    editBtn.title = 'Keine Edit-URL verfügbar';
-  }
+  if (editUrl) editBtn.addEventListener('click', () => { browser.tabs.create({ url: editUrl }); window.close(); });
+  else { editBtn.disabled = true; editBtn.title = 'Keine Edit-URL verfügbar'; }
   card.querySelector('[data-action="done"]').addEventListener('click', () => { overlay.close(); loadBookmarks(true); });
   return card;
 }
@@ -85,30 +78,20 @@ const overlay = {
   },
   showSaving() {
     this.contentEl.textContent = '';
-    const msg = document.createElement('div');
-    msg.className = 'save-message';
-    msg.textContent = 'Speichere …';
-    this.contentEl.append(msg);
+    this.contentEl.append(makeEl('div', 'save-message', 'Speichere …'));
     show(this.spinnerEl);
     show(this.el);
   },
   showResult({ ok, message, bookmark, editUrl, noToken }) {
     this.contentEl.textContent = '';
     hide(this.spinnerEl);
-    const msg = document.createElement('div');
-    msg.className = 'save-message' + (ok ? '' : ' error');
-    if (ok) {
-      const check = document.createElement('span');
-      check.className = 'check';
-      msg.append(check);
-    }
+    const msg = makeEl('div', 'save-message' + (ok ? '' : ' error'));
+    if (ok) msg.append(makeEl('span', 'check'));
     msg.append(document.createTextNode(message));
     this.contentEl.append(msg);
     if (ok && bookmark) this.contentEl.append(buildSavedCard(bookmark, editUrl));
     if (noToken) {
-      const btn = document.createElement('button');
-      btn.className = 'primary';
-      btn.textContent = 'Zu den Einstellungen';
+      const btn = makeEl('button', 'primary', 'Zu den Einstellungen');
       btn.addEventListener('click', () => { this.close(); switchView('settings'); });
       this.contentEl.append(btn);
     }
@@ -145,24 +128,15 @@ async function checkActiveTabStatus() {
 async function handleQuickSave() {
   const btn = $('save-btn-head');
   if (btn.disabled) return;
-  if (state.activeBookmark && state.activeBookmark.id) {
-    openEdit(state.activeBookmark.id);
-    return;
-  }
+  if (state.activeBookmark && state.activeBookmark.id) { openEdit(state.activeBookmark.id); return; }
   btn.classList.add('saving');
   overlay.showSaving();
   const fail = (message, extra = {}) => overlay.showResult({ ok: false, message, ...extra });
 
   try {
-    if (!state.token) {
-      fail('Kein API-Token – bitte in den Einstellungen hinterlegen.', { noToken: true });
-      return;
-    }
+    if (!state.token) { fail('Kein API-Token – bitte in den Einstellungen hinterlegen.', { noToken: true }); return; }
     const tab = await extractActiveTab();
-    if (!tab) {
-      fail('Kein aktiver Tab gefunden.');
-      return;
-    }
+    if (!tab) { fail('Kein aktiver Tab gefunden.'); return; }
     const extracted = await send({ type: 'extract', tabId: tab.id });
     if (!extracted || !extracted.ok) {
       fail((extracted && extracted.message) || 'Konnte Seite nicht lesen.');
@@ -211,18 +185,15 @@ function setEditStatus(message, kind) {
   const el = $('edit-status');
   el.textContent = message || '';
   el.classList.remove('ok', 'err');
-  if (!message) {
-    hide(el);
-    return;
-  }
+  if (!message) { hide(el); return; }
   el.classList.toggle('err', kind === 'err');
   el.classList.toggle('ok', kind === 'ok');
   show(el);
 }
 
-function setEditBusy(busy) {
+const setEditBusy = (busy) => {
   for (const id of [...Object.values(EDIT_INPUTS), 'edit-save', 'edit-delete', 'edit-cancel']) $(id).disabled = busy;
-}
+};
 
 function fillEditForm(bm) {
   for (const [field, id] of Object.entries(EDIT_INPUTS)) {
@@ -260,13 +231,11 @@ async function openEdit(bookmarkOrId) {
       $('edit-loading').textContent = (res && res.message) || 'Konnte Bookmark nicht laden.';
       return;
     }
-    const bm = res.data || {};
-    editContext.loaded = bm;
-    fillEditForm(bm);
+    editContext.loaded = res.data || {};
+    fillEditForm(editContext.loaded);
     hide($('edit-loading'));
     show($('edit-form'));
-    $('edit-title').focus();
-    $('edit-title').select();
+    $('edit-title').focus(); $('edit-title').select();
   } catch (err) {
     $('edit-loading').textContent = String(errorText(err));
   }
@@ -277,7 +246,6 @@ async function submitEdit(ev) {
   if (!editContext.id) return;
   setEditStatus('', null);
   setEditBusy(true);
-
   const form = collectEditForm();
   if (!form.url) {
     setEditStatus('URL darf nicht leer sein.', 'err');
@@ -292,8 +260,7 @@ async function submitEdit(ev) {
       setEditBusy(false);
       return;
     }
-    setEditStatus('Gespeichert ✓', 'ok');
-    setEditBusy(false);
+    setEditStatus('Gespeichert ✓', 'ok'); setEditBusy(false);
     editContext.loaded = res.data || { ...(editContext.loaded || {}), ...form };
     if (state.activeBookmark && String(state.activeBookmark.id) === String(editContext.id)) {
       if (form.url === state.activeTabUrl) markActiveSaved({ ...state.activeBookmark, ...form });
@@ -314,10 +281,7 @@ function resetEditDelete() {
 
 function armDelete() {
   const btn = $('edit-delete');
-  if (deleteArmed) {
-    performDelete();
-    return;
-  }
+  if (deleteArmed) { performDelete(); return; }
   deleteArmed = true;
   btn.textContent = 'Wirklich löschen?';
   btn.classList.add('armed');
@@ -327,10 +291,8 @@ function armDelete() {
 
 async function performDelete() {
   if (!editContext.id) return;
-  clearTimeout(deleteTimer);
-  resetEditDelete();
-  setEditBusy(true);
-  setEditStatus('', null);
+  clearTimeout(deleteTimer); resetEditDelete();
+  setEditBusy(true); setEditStatus('', null);
   try {
     const res = await send({ type: 'delete', id: editContext.id });
     if (!res || !res.ok) {
@@ -355,8 +317,7 @@ const itemLabel = (bm) => bm.title || bm.url || '';
 function syncFlag(row, bm, field) {
   const btn = row.querySelector(`.bm-toggle-${field}`);
   const active = Boolean(bm[field]);
-  btn.classList.toggle('active', active);
-  btn.title = FLAG_META[field][active ? 'on' : 'off'];
+  btn.classList.toggle('active', active); btn.title = FLAG_META[field][active ? 'on' : 'off'];
   btn.setAttribute('aria-label', btn.title);
   btn.removeAttribute('aria-hidden');
 }
@@ -367,12 +328,7 @@ function buildRow(bm) {
   row.querySelector('.bm-item').href = bm.url || '#';
   row.querySelector('.bm-title').textContent = itemLabel(bm) || '(ohne Titel)';
   const tagsEl = row.querySelector('.bm-tags');
-  for (const tag of (bm.tags || []).slice(0, 5)) {
-    const chip = document.createElement('span');
-    chip.className = 'bm-tag';
-    chip.textContent = tag;
-    tagsEl.append(chip);
-  }
+  for (const tag of (bm.tags || []).slice(0, 5)) tagsEl.append(makeEl('span', 'bm-tag', tag));
   row.querySelector('.bm-date').textContent = fmtDate(bm.created_at);
   syncFlag(row, bm, 'starred');
   syncFlag(row, bm, 'toread');
@@ -381,8 +337,7 @@ function buildRow(bm) {
     ['.bm-delete', 'löschen', 'Keine ID zum Löschen verfügbar', 'Bookmark löschen: '],
   ]) {
     const btn = row.querySelector(selector);
-    btn.title = bm.id ? `Bookmark ${action}` : emptyTitle;
-    btn.disabled = !bm.id;
+    btn.disabled = !bm.id; btn.title = bm.id ? `Bookmark ${action}` : emptyTitle;
     btn.setAttribute('aria-label', aria + itemLabel(bm));
   }
   return row;
@@ -411,10 +366,7 @@ function resetRowDelete(row, btn, bm) {
 }
 
 function armRowDelete(bm, row, btn) {
-  if (btn.dataset.armed === 'true') {
-    performRowDelete(bm, row, btn);
-    return;
-  }
+  if (btn.dataset.armed === 'true') { performRowDelete(bm, row, btn); return; }
   btn.dataset.armed = 'true';
   btn.classList.add('armed');
   row.classList.add('row-armed');
@@ -426,8 +378,7 @@ function armRowDelete(bm, row, btn) {
 
 async function performRowDelete(bm, row, btn) {
   clearTimeout(btn.deleteTimer);
-  btn.dataset.armed = 'false';
-  row.classList.remove('row-armed');
+  btn.dataset.armed = 'false'; row.classList.remove('row-armed');
   row.classList.add('deleting');
   const fail = (message) => {
     row.classList.remove('deleting');
@@ -436,10 +387,7 @@ async function performRowDelete(bm, row, btn) {
   };
   try {
     const res = await send({ type: 'delete', id: bm.id });
-    if (!res || !res.ok) {
-      fail((res && res.message) || 'Löschen fehlgeschlagen.');
-      return;
-    }
+    if (!res || !res.ok) { fail((res && res.message) || 'Löschen fehlgeschlagen.'); return; }
     if (state.activeBookmark && state.activeBookmark.id === bm.id) clearActiveBookmark();
     const key = itemKey(bm);
     state.items = state.items.filter((item) => itemKey(item) !== key);
@@ -457,16 +405,14 @@ function appendRows(items) {
     const key = itemKey(bm);
     if (state.rows.has(key)) continue;
     const row = buildRow(bm);
-    state.rows.set(key, row);
-    fragment.append(row);
+    state.rows.set(key, row); fragment.append(row);
   }
   $('bm-list').insertBefore(fragment, $('bm-empty'));
 }
 
 function clearRows() {
   for (const row of state.rows.values()) row.remove();
-  state.rows.clear();
-  state.items = [];
+  state.rows.clear(); state.items = [];
 }
 
 $('bm-list').addEventListener('click', (e) => {
@@ -576,8 +522,7 @@ async function loadBookmarks(reset) {
     else state.items.push(...items);
     appendRows(items);
     applySearchFilter();
-    $('bm-status').textContent = '';
-    hide($('bm-status'));
+    $('bm-status').textContent = ''; hide($('bm-status'));
   } catch (err) {
     showBmStatus(BACKEND_ERR + errorText(err), 'err');
   } finally {
@@ -662,7 +607,6 @@ $('url-status-enabled').addEventListener('change', async (event) => {
 (async function init() {
   overlay.init();
   initSearchAndFilters();
-
   let tokenRes, urlStatus;
   try {
     [tokenRes, urlStatus] = await Promise.all([

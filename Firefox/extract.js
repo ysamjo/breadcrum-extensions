@@ -122,10 +122,8 @@
     return Array.from(tags);
   }
 
-  const doc = document;
-  const location = doc.location;
-  const title = pageTitle(doc, location);
-  const summary = pageSummary(doc, location, title);
+  const doc = document, location = doc.location;
+  const title = pageTitle(doc, location), summary = pageSummary(doc, location, title);
   const selection = String(doc.getSelection() || '').trim();
   return {
     url: location.href,

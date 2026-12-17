@@ -15,7 +15,6 @@
       <button id="settings-toggle" class="icon-btn" title="Einstellungen" aria-label="Einstellungen">⚙</button>
     </div>
   </header>
-
   <section id="view-bookmarks" class="view">
     <div class="search-filter-bar">
       <div class="search-box">
@@ -36,34 +35,19 @@
     <button id="bm-more" class="more hidden">Mehr laden</button>
     <div id="bm-status" class="status"></div>
   </section>
-
   <section id="view-edit" class="view hidden" aria-label="Bookmark bearbeiten">
     <div id="edit-loading" class="status">Lade Bookmark …</div>
     <form id="edit-form" class="edit-form hidden">
-      <label class="field">
-        <span class="label">Titel</span>
-        <input type="text" id="edit-title" maxlength="255" autocomplete="off">
-      </label>
-      <label class="field">
-        <span class="label">URL</span>
-        <input type="text" id="edit-url" autocomplete="off" spellcheck="false">
-      </label>
-      <label class="field">
-        <span class="label">Tags (Komma-getrennt)</span>
-        <input type="text" inputmode="text" id="edit-tags" autocomplete="off" placeholder="tag1, tag2">
-      </label>
-      <label class="field">
-        <span class="label">Notiz</span>
-        <textarea id="edit-note" rows="3"></textarea>
-      </label>
-      <label class="check">
-        <input type="checkbox" id="edit-starred">
-        <span>⭐ Starred</span>
-      </label>
-      <label class="check">
-        <input type="checkbox" id="edit-toread">
-        <span>👓 Zum Lesen markiert</span>
-      </label>
+      <label class="field"><span class="label">Titel</span>
+        <input type="text" id="edit-title" maxlength="255" autocomplete="off"></label>
+      <label class="field"><span class="label">URL</span>
+        <input type="text" id="edit-url" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span class="label">Tags (Komma-getrennt)</span>
+        <input type="text" inputmode="text" id="edit-tags" autocomplete="off" placeholder="tag1, tag2"></label>
+      <label class="field"><span class="label">Notiz</span>
+        <textarea id="edit-note" rows="3"></textarea></label>
+      <label class="check"><input type="checkbox" id="edit-starred"><span>⭐ Starred</span></label>
+      <label class="check"><input type="checkbox" id="edit-toread"><span>👓 Zum Lesen markiert</span></label>
       <div id="edit-status" class="status hidden"></div>
       <div class="edit-actions">
         <button type="button" id="edit-cancel" class="secondary">Abbrechen</button>
@@ -72,18 +56,11 @@
       <button type="button" id="edit-delete" class="danger">Löschen …</button>
     </form>
   </section>
-
   <section id="view-settings" class="view hidden">
-    <div id="no-token-banner" class="banner hidden">
-      Kein API-Token – bitte unten eintragen.
-    </div>
-    <label class="field">
-      <span class="label">API-Token</span>
-      <input type="password" id="token" autocomplete="off" spellcheck="false">
-    </label>
-    <p class="hint">
-      Token unter <a href="https://breadcrum.net/account" target="_blank" rel="noreferrer">breadcrum.net/account</a> erstellen (Auth-Token).
-    </p>
+    <div id="no-token-banner" class="banner hidden">Kein API-Token – bitte unten eintragen.</div>
+    <label class="field"><span class="label">API-Token</span>
+      <input type="password" id="token" autocomplete="off" spellcheck="false"></label>
+    <p class="hint">Token unter <a href="https://breadcrum.net/account" target="_blank" rel="noreferrer">breadcrum.net/account</a> erstellen (Auth-Token).</p>
     <label class="setting-check">
       <input type="checkbox" id="url-status-enabled">
       <span>Gespeicherten Status automatisch prüfen</span>
@@ -92,14 +69,12 @@
     <button id="token-save" class="primary">Token speichern</button>
     <div id="token-status" class="status hidden"></div>
   </section>
-
   <div id="save-overlay" class="save-overlay hidden" role="status" aria-live="polite">
     <div class="save-card">
       <div class="save-spinner" id="save-spinner"></div>
       <div class="save-content" id="save-content"></div>
     </div>
   </div>
-
   <template id="bm-row-tpl">
     <li class="bm-row">
       <a class="bm-item" target="_blank" rel="noreferrer">
@@ -121,7 +96,6 @@
       </div>
     </li>
   </template>
-
   <template id="saved-card-tpl">
     <div class="saved-bookmark">
       <span class="bm-title"></span>
@@ -132,7 +106,6 @@
       </div>
     </div>
   </template>
-
   <script src="../lib/browser-polyfill.min.js"></script>
   <script src="popup.js"></script>
 </body>
